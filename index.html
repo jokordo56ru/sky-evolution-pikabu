@@ -1930,31 +1930,22 @@ c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';const pw=c.
 const bx=this.ptr.x-pw/2,by=this.ptr.y-fs*2.3;
 c.fillStyle='rgba(14,26,38,.8)';rr(c,bx,by,pw,fs*1.5,fs*.4);c.fill();c.strokeStyle=col;c.lineWidth=1.6;rr(c,bx,by,pw,fs*1.5,fs*.4);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,this.ptr.x,by+fs*1.08)}}
-drawGauge(c){const cx=this.W/2,cy=this.H-(this.dock.offsetHeight||150)-34;
-const Rad=C(this.W*.17,44,104),zh=this.zone(),zc=this.aimZone,iz=Math.abs(this.aimU-zc)<=zh;
-c.save();c.lineCap='round';
-c.strokeStyle='rgba(14,26,38,.62)';c.lineWidth=Rad*.24;c.beginPath();c.arc(cx,cy,Rad,Math.PI,TAU);c.stroke();
-c.strokeStyle='rgba(255,255,255,.5)';c.lineWidth=Rad*.14;c.beginPath();c.arc(cx,cy,Rad,Math.PI,TAU);c.stroke();
-c.strokeStyle=iz?'#fff6d8':'#ffc63f';c.lineWidth=Rad*.22;
-if(iz){c.shadowColor='rgba(255,214,102,.95)';c.shadowBlur=Rad*.4}
-c.beginPath();c.arc(cx,cy,Rad,Math.PI+(zc-zh)*Math.PI,Math.PI+(zc+zh)*Math.PI);c.stroke();c.shadowBlur=0;
-const ua=Math.PI+this.aimU*Math.PI,px=cx+Math.cos(ua)*Rad,py=cy+Math.sin(ua)*Rad;
-c.strokeStyle='rgba(14,26,38,.7)';c.lineWidth=Math.max(3,Rad*.055);
-c.beginPath();c.moveTo(cx,cy);c.lineTo(px,py);c.stroke();
-c.fillStyle=iz?'#fff6d8':'#ff5a6e';c.strokeStyle=INK;c.lineWidth=2;
-c.beginPath();c.arc(px,py,Math.max(5,Rad*.1),0,TAU);c.fill();c.stroke();
-c.fillStyle='rgba(14,26,38,.7)';c.beginPath();c.arc(cx,cy,Rad*.12,0,TAU);c.fill();
-const fs=Math.max(11,Rad*.2);c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineJoin='round';
-const lx=cx+Math.cos(Math.PI+zc*Math.PI)*Rad*1.3,ly=cy+Math.sin(Math.PI+zc*Math.PI)*Rad*1.3;
-c.lineWidth=fs*.26;c.strokeStyle=INK;c.strokeText('PERFECT',lx,ly);c.fillStyle=iz?'#fff6d8':'#ffc63f';c.fillText('PERFECT',lx,ly);
-const h=iz?'ОТПУСКАЙ!':'жди золотую зону',f2=Math.max(10,Rad*.18);
-c.font='900 '+f2+'px "Trebuchet MS",sans-serif';c.lineWidth=f2*.26;c.strokeStyle=INK;
-c.strokeText(h,cx,cy-Rad*.34);c.fillStyle=iz?'#9ff2a4':'rgba(255,255,255,.92)';c.fillText(h,cx,cy-Rad*.34);
-c.font='900 '+Math.max(9,Rad*.14)+'px "Trebuchet MS",sans-serif';c.fillStyle='rgba(255,249,236,.85)';
-c.lineWidth=3;c.strokeStyle=INK;c.strokeText('+15% скорости · 1.5 с без топлива',cx,cy+Rad*.28);
-c.fillText('+15% скорости · 1.5 с без топлива',cx,cy+Rad*.28);
-c.lineCap='butt';c.restore()}
-drawTut(c){const cx=this.W/2,cy=this.H*.6,r=Math.max(26,this.W*.07);
+drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=H-(this.dock.offsetHeight||150)-34;
+const bw=Math.min(W*.78,440),bh=18,bx=(W-bw)/2,by=cy-bh/2,zoneW=Math.max(12,zh*2*bw),zoneX=bx+C((zc-zh)*bw,0,bw-zoneW),mx=bx+C(u,0,1)*bw,iz=Math.abs(u-zc)<=zh;
+c.save();
+c.fillStyle='rgba(14,26,38,.78)';rr(c,bx-9,by-29,bw+18,66,15);c.fill();
+c.strokeStyle='rgba(255,255,255,.32)';c.lineWidth=1.5;rr(c,bx-9,by-29,bw+18,66,15);c.stroke();
+c.font='900 '+Math.max(12,Math.min(16,W*.032))+'px "Trebuchet MS",sans-serif';c.textAlign='center';c.lineJoin='round';
+const title=iz?'ЖМИ СЕЙЧАС!':'ПОЙМАЙ ЗЕЛЁНУЮ ЗОНУ';c.lineWidth=3;c.strokeStyle=INK;c.strokeText(title,W/2,by-9);c.fillStyle=iz?'#9ff2a4':'#fff9ec';c.fillText(title,W/2,by-9);
+const grad=c.createLinearGradient(bx,by,bx+bw,by);grad.addColorStop(0,'#ff5a6e');grad.addColorStop(.22,'#ffc233');grad.addColorStop(.5,'#3ddc84');grad.addColorStop(.78,'#ffc233');grad.addColorStop(1,'#ff5a6e');
+c.fillStyle=grad;rr(c,bx,by,bw,bh,bh/2);c.fill();
+c.fillStyle='rgba(14,26,38,.76)';rr(c,zoneX,by-3,zoneW,bh+6,7);c.fill();
+c.strokeStyle='#9ff2a4';c.lineWidth=2.5;rr(c,zoneX,by-3,zoneW,bh+6,7);c.stroke();
+c.shadowColor=iz?'#fff6d8':'rgba(255,255,255,.7)';c.shadowBlur=iz?16:8;
+c.strokeStyle='#fff9ec';c.lineWidth=4;c.beginPath();c.moveTo(mx,by-8);c.lineTo(mx,by+bh+8);c.stroke();
+c.fillStyle=iz?'#fff6d8':'#fff9ec';c.beginPath();c.arc(mx,by+bh/2,6,0,TAU);c.fill();c.strokeStyle=INK;c.lineWidth=1.5;c.stroke();c.shadowBlur=0;
+c.font='800 '+Math.max(10,Math.min(12,W*.025))+'px "Trebuchet MS",sans-serif';c.fillStyle='rgba(255,249,236,.9)';c.textAlign='center';c.fillText('ОТПУСТИ РОГАТКУ В ЗЕЛЁНОЙ ЗОНЕ',W/2,by+bh+20);
+c.restore()}drawTut(c){const cx=this.W/2,cy=this.H*.6,r=Math.max(26,this.W*.07);
 c.strokeStyle='rgba(255,249,236,.9)';c.lineWidth=2.4;c.setLineDash([7,7]);c.lineDashOffset=-this.t*24;
 c.beginPath();c.moveTo(cx,cy-r*.7);c.lineTo(cx,cy+r*.9);c.stroke();c.setLineDash([]);
 c.fillStyle='#ffc63f';c.beginPath();c.moveTo(cx,cy+r*1.25);c.lineTo(cx-9,cy+r*.85);c.lineTo(cx+9,cy+r*.85);c.closePath();c.fill();
