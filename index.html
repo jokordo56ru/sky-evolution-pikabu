@@ -1628,7 +1628,7 @@ if(i===this.level){this.closeAll();this.resetFlight();return}
 this.enterStage(i,false);this.save.cur=i;this.persist();this.closeAll();this.loadLevel(i);this.resetFlight();this.audio.play('open');
 this.upgradeFx(this.stats.stage);
 this.toast(this._fresh?('Новый класс: '+TIER[i].cls+'! Воздух +'+Math.round((ATM[i]-1)*100)+'%'):('Эпоха '+(i+1)+': '+TH[i].n))}
-resetFlight(){this._preflightAdClaimed=false;this._blueprintAdClaimed=false;this.refreshAdOffers();this.plane.reset(this);this.collectibles.forEach(c=>c.reset());this.obstacles.forEach(o=>o.reset());
+resetFlight(){this.plane.reset(this);this.collectibles.forEach(c=>c.reset());this.obstacles.forEach(o=>o.reset());
 this.parts.length=0;this.texts.length=0;this.flashes.length=0;this.debris.length=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;
 this.reached=false;this.lastMile=0;this.flyT=0;this.flashT=0;this.hitStop=0;this.bFlash=0;this.hurt=0;this.low=false;this.lowM=0;
 this.clean=0;this.cleanBest=0;this.archBonus=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];this.aim=null;this.aimT=0;this.aimStart=null;
@@ -1778,7 +1778,7 @@ d.vrx*=.55;d.vry*=.55;d.vrz*=.55;d.bounces++;
 if(this.parts.length<MAXP-6)this.spawn({kind:'dust',x:d.x,y:fl,z:d.z,vx:RN(-4,4),vy:RN(-5,-1),g:8,life:RN(.3,.6),size:RN(.5,1),color:surf<-.05?this.th.wood:this.th.sand,drag:.9})}
 else{d.vy=0;d.vx*=.86;d.vz*=.86;d.vrx*=.8;d.vry*=.8;d.vrz*=.8}}
 if(d.t>=d.life)this.debris.splice(i,1)}}
-showResult(){if(this._resShown)return;this._resShown=true;
+showResult(){if(this._resShown)return;this._resShown=true;this._preflightAdClaimed=false;this._blueprintAdClaimed=false;this.refreshAdOffers();
 const p=this.plane,dist=Math.max(0,Math.floor(fin(p.maxX)?p.maxX:0));
 this.cp.dist=dist;this.cp.clean=Math.floor(this.cleanBest);this.checkCtr();
 const lm=Math.floor(this.lowM),eff=dist+lm*(this.lowMult()-1),coins=this.coinVal,dB=Math.round(eff*E.dist*this.smult*this.stats.income);
