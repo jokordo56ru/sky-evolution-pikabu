@@ -1783,7 +1783,7 @@ const rec=dist>this.save.best[this.level];if(rec)this.save.best[this.level]=dist
 if(this.reached&&this.level===this.save.unlocked&&this.save.unlocked<7){this.save.unlocked++;un=true}
 this.save.by[this.level]=this.save.upg[1];const done=this.ctrDone.slice();
 done.sort((a,b)=>b-a).forEach(i=>{const others=this.save.ctr.filter((c,j)=>j!==i&&done.indexOf(j)<0).map(c=>c.k);this.save.ctr[i]=this.newCtr(others)});
-this.persist();this.tweenGold();this.tweenGears();this.refreshCards();const bd=$('rBadge'),crashed=this.endR==='crash';
+this.persist();this.flushCloud();this.tweenGold();this.tweenGears();this.refreshCards();const bd=$('rBadge'),crashed=this.endR==='crash';
 if(crashed){bd.textContent='КРУШЕНИЕ!';bd.className='badge red'}
 else if(this.reached){bd.textContent=this.level===7?'ОРБИТА ПОКОРЕНА!':'ЭПОХА ПРОЙДЕНА!';bd.className='badge green'}
 else if(this.endR==='land'){bd.textContent=p.onDeck?'ПОСАДКА НА МОСТ':'ПОСАДКА';bd.className='badge blue'}
