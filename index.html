@@ -10,6 +10,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--cream);user-select:none;-webkit-user-select:none;font-family:'Trebuchet MS','Segoe UI',system-ui,Roboto,sans-serif}
 #cv,#fx{position:fixed;top:0;left:0;width:100vw;height:100vh;display:block}
 #cv{touch-action:none;cursor:grab;z-index:1}#fx{pointer-events:none;z-index:2}
+#slingTiming{position:fixed;z-index:5;left:50%;top:52%;transform:translate(-50%,-50%);width:min(78vw,440px);display:none;pointer-events:none;text-align:center;font:900 14px 'Trebuchet MS',sans-serif;color:#fff9ec;text-shadow:0 2px 4px #07111b;padding:10px 12px 9px;border:1.5px solid rgba(255,255,255,.4);border-radius:14px;background:rgba(14,26,38,.9);box-shadow:0 5px 22px rgba(0,0,0,.4)}#slingTiming .st-title{margin-bottom:8px;font-size:clamp(12px,3vw,16px)}#slingTiming .st-track{height:18px;border-radius:12px;position:relative;background:linear-gradient(90deg,#ff5a6e,#ffc233 22%,#3ddc84 50%,#ffc233 78%,#ff5a6e);border:1px solid rgba(255,255,255,.7);overflow:visible}#slingTiming .st-zone{position:absolute;top:-4px;bottom:-4px;left:35%;width:30%;border:2px solid #caffd0;background:rgba(61,220,132,.35);border-radius:8px;box-shadow:0 0 10px #3ddc84}#slingTiming .st-marker{position:absolute;top:-8px;bottom:-8px;left:0;width:4px;border-radius:4px;background:white;box-shadow:0 0 8px white;transform:translateX(-50%)}#slingTiming .st-foot{margin-top:7px;font-size:10px;letter-spacing:.3px}
 body.aiming #cv{cursor:grabbing}body.flying #cv{cursor:crosshair}
 #err{position:fixed;inset:0;z-index:95;display:none;place-items:center;background:#0e1a26;text-align:center;padding:26px;font-weight:800;font-size:14px;line-height:1.6}#err.on{display:grid}
 #ui{position:fixed;inset:0;pointer-events:none;z-index:10}#ui button,#ui .ov,#ui #dock{pointer-events:auto}
@@ -162,7 +163,7 @@ kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:#10222f;bo
 .card{padding:16px}#hint{font-size:11px}.hb{font-size:10.5px;padding:5px 6px}#rail{width:36px;right:6px}#hud{width:min(64vw,290px)}}
 @media(max-width:400px){#bHelp{display:none}}
 </style></head><body>
-<canvas id="cv"></canvas><canvas id="fx"></canvas><div id="err"></div>
+<canvas id="cv"></canvas><canvas id="fx"></canvas><div id="slingTiming"><div class="st-title">ПОЙМАЙ ЗЕЛЁНУЮ ЗОНУ</div><div class="st-track"><div class="st-zone"></div><div class="st-marker"></div></div><div class="st-foot">ОТПУСТИ РОГАТКУ В ЗЕЛЁНОЙ ЗОНЕ</div></div><div id="err"></div>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffd94d" stroke="#8a5a12" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#d99a1f" stroke-width="2"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 2.6l1.5 2.2 2.6-.5.5 2.6 2.2 1.5-1.3 2.3 1.3 2.3-2.2 1.5-.5 2.6-2.6-.5L12 21.4l-1.5-2.2-2.6.5-.5-2.6-2.2-1.5 1.3-2.3-1.3-2.3 2.2-1.5.5-2.6 2.6.5z"/><circle cx="12" cy="12" r="3.4" fill="#0e1a26"/></symbol>
@@ -1396,7 +1397,7 @@ this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.keys.up=this.keys.down=t
 latInput(){let v=(this.keys.right?1:0)-(this.keys.left?1:0);
 if(!v&&this.ptr.down&&this.state==='fly')v=this.strafe;
 if(!v&&Math.abs(this.tilt)>.12)v=this.tilt;return C(v,-1,1)}
-setState(s){this.state=s;const rd=s==='ready'||s==='aim',fl=s==='fly'||s==='ending';
+setState(s){this.state=s;const st=document.getElementById('slingTiming');if(st)st.style.display=s==='aim'?'block':'none';const rd=s==='ready'||s==='aim',fl=s==='fly'||s==='ending';
 this.dock.classList.toggle('hidden',!rd);this.refreshAdOffers();this.hud.classList.toggle('hidden',!fl);this.rail.classList.toggle('hidden',!fl);
 this.nitroBtn.classList.toggle('hidden',s!=='fly'||this.stats.nitroCharges<=0);
 document.body.classList.toggle('aiming',s==='aim');document.body.classList.toggle('flying',fl);
@@ -1873,7 +1874,7 @@ this.measure();this.initWind();this.buildVig();if(this.th)this.weather.set(this.
 buildVig(){const v=mkC(Math.max(2,Math.round(this.W/2)),Math.max(2,Math.round(this.H/2))),c=v.getContext('2d');
 const g=c.createRadialGradient(v.width/2,v.height*.55,Math.min(v.width,v.height)*.42,v.width/2,v.height*.55,Math.max(v.width,v.height)*.76);
 g.addColorStop(0,'rgba(10,26,40,0)');g.addColorStop(1,'rgba(10,26,40,.26)');c.fillStyle=g;c.fillRect(0,0,v.width,v.height);this.vig=v}
-overlay(){const c=this.ctx,W=this.W,H=this.H,p=this.plane,R=this.R;c.setTransform(this.dpr,0,0,this.dpr,0,0);
+overlay(){this.updateSlingBar();const c=this.ctx,W=this.W,H=this.H,p=this.plane,R=this.R;c.setTransform(this.dpr,0,0,this.dpr,0,0);
 c.clearRect(0,0,W,H);c.lineJoin='round';const pr={x:0,y:0,k:1,ok:false};
 const mR=this.actMag();
 if(mR>0&&p.alive){const a=(p.magnetT>0?C(p.magnetT/1.2,0,1):.4)*.4*(.6+.4*Math.sin(this.t*7));
@@ -1891,7 +1892,7 @@ const pw=c.measureText(txt).width+fs*.85,ph=fs*1.42,bx=pr.x-pw/2,by=pr.y-ph;
 c.fillStyle='rgba(14,26,38,.62)';rr(c,bx,by,pw,ph,ph*.42);c.fill();
 c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;rr(c,bx,by,pw,ph,ph*.42);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,pr.x,by+ph*.72)}}
-if(this.state==='aim'&&this.aim)this.drawAim(c);if(this.state==='aim')this.drawGauge(c)
+if(this.state==='aim'&&this.aim)this.drawAim(c)
 if(this.state==='ready'&&!this.save.tutA)this.drawTut(c);
 if(p.alive&&(p.stall||(p.speed<12&&-p.y>4&&!p.grounded&&this.state==='fly'))){R.proj(p.x,p.y-12,p.lat,pr);
 if(pr.ok){const fs=Math.max(12,W*.032);c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';
@@ -1930,6 +1931,7 @@ c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';const pw=c.
 const bx=this.ptr.x-pw/2,by=this.ptr.y-fs*2.3;
 c.fillStyle='rgba(14,26,38,.8)';rr(c,bx,by,pw,fs*1.5,fs*.4);c.fill();c.strokeStyle=col;c.lineWidth=1.6;rr(c,bx,by,pw,fs*1.5,fs*.4);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,this.ptr.x,by+fs*1.08)}}
+updateSlingBar(){const el=document.getElementById('slingTiming');if(!el)return;if(this.state!=='aim'||!this.aim){el.style.display='none';return}el.style.display='block';const zh=this.zone(),zc=this.aimZone,u=this.aimU,zone=el.querySelector('.st-zone'),marker=el.querySelector('.st-marker'),title=el.querySelector('.st-title');if(zone){zone.style.left=(C(zc-zh,0,1)*100)+'%';zone.style.width=(C(zh*2,0,1)*100)+'%'}if(marker)marker.style.left=(C(u,0,1)*100)+'%';if(title){const perfect=Math.abs(u-zc)<=zh;title.textContent=perfect?'ОТПУСКАЙ СЕЙЧАС!':'ПОЙМАЙ ЗЕЛЁНУЮ ЗОНУ';title.style.color=perfect?'#9ff2a4':'#fff9ec'}}
 drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=C(H*.52,90,Math.max(90,H-90));
 const bw=Math.min(W*.78,440),bh=18,bx=(W-bw)/2,by=cy-bh/2,zoneW=Math.max(12,zh*2*bw),zoneX=bx+C((zc-zh)*bw,0,bw-zoneW),mx=bx+C(u,0,1)*bw,iz=Math.abs(u-zc)<=zh;
 c.save();
