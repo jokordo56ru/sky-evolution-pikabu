@@ -1392,7 +1392,7 @@ window.addEventListener('deviceorientation',e=>{if(e.gamma!=null)this.tilt=C(e.g
 window.addEventListener('resize',()=>this.resize());window.addEventListener('orientationchange',()=>setTimeout(()=>this.resize(),140));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(this.state==='fly'||this.state==='aim')&&!this.paused){
 if(this.state==='aim'){this.aim=null;this.audio.stretchEnd();this.setState('ready')}
-this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.keys.up=this.keys.down=this.keys.left=this.keys.right=false;this.open(this.ovPause)}if(document.hidden)this.flushCloud()});window.addEventListener('pagehide',()=>this.flushCloud())
+this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.keys.up=this.keys.down=this.keys.left=this.keys.right=false;this.open(this.ovPause)}if(document.hidden)this.flushCloud()});window.addEventListener('pagehide',()=>this.flushCloud())}
 latInput(){let v=(this.keys.right?1:0)-(this.keys.left?1:0);
 if(!v&&this.ptr.down&&this.state==='fly')v=this.strafe;
 if(!v&&Math.abs(this.tilt)>.12)v=this.tilt;return C(v,-1,1)}
