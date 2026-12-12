@@ -1852,7 +1852,7 @@ this.updParts(dt);this.updDebris(dt);
 const it=this.state==='fly'?C((p.speed-46)/46,0,1)+(p.boostT>0?.45:0)+(p.nitroT>0?.7:0)+(this.low?.3:0):0;
 this.updWind(dt,C(it,0,1.6))}this.cam.upd(dt)}
 this.procTweens(dt);this.syncHud(dt);
-try{this.R.frame(this,dt)}catch(e){if(!this._rerr){this._rerr=true;console.error('[GL] frame',e)}}
+try{this.R.frame(this,dt)}catch(e){if(!this._rerr){this._rerr=true;console.error('[GL] frame',e);const box=$('err');if(box){const msg=e&&e.stack?e.stack:(e&&e.message?e.message:String(e));box.innerHTML='Сбой 3D-отрисовки:<br><pre style="max-width:90vw;max-height:65vh;overflow:auto;white-space:pre-wrap;text-align:left;font:12px monospace;color:#ffdca8">'+String(msg).replace(/[&<>]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[ch]))+'</pre>';box.classList.add('on')}}}
 this.overlay()}
 syncHud(dt){if(this.state!=='fly'&&this.state!=='ending')return;const p=this.plane,d=Math.max(0,Math.floor(fin(p.maxX)?p.maxX:0));
 const pr=C(d/this.goal,0,1)*100;
