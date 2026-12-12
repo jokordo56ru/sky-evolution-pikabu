@@ -237,7 +237,7 @@ kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:#10222f;bo
 <div class="row sep total"><span>ЗОЛОТО</span><b id="rTotal" data-v="0">0</b></div>
 <div class="row gr"><span>Шестерёнки за контракты</span><b id="rGears">+0</b></div></div>
 <div class="bRow"><button id="rRetry" class="btn primary"><svg class="ic"><use href="#i-re"/></svg>Ещё раз</button><button id="rNext" class="btn accent hidden">Дальше →</button></div>
-<button id="rLevels" class="link">Ангар и эпохи</button></div></div>
+<button id="rReward" class="btn ghost" style="width:100%;margin-top:9px">Удвоить золото за просмотр рекламы</button><button id="rLevels" class="link">Ангар и эпохи</button></div></div>
 <div id="ovLv" class="ov hidden"><div class="card"><button class="xb" id="xLv"><svg class="ic"><use href="#i-x"/></svg></button>
 <h2>Ангар · 8 эпох</h2><p class="sub">Каждая эпоха — новый силуэт с нуля: планер → биплан → истребитель → лайнер → джет → стелс → шаттл → звездолёт</p><div id="lvGrid"></div></div></div>
 <div id="ovPl" class="ov hidden"><div class="card"><button class="xb" id="xPl"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -1304,7 +1304,8 @@ this.upFx=null;this._upT=0;
 this.startPad={x0:PAD_X0,x1:PAD_X1,latHalf:PAD_LAT,deckY:PAD_DECK};
 const def={v:10,gold:0,gears:0,upg:[0,0,0,0,0],by:[-1,-1,-1,-1,-1,-1,-1,-1],bp:{},pilots:['rookie'],pilot:'rookie',cDone:0,
 ctr:null,unlocked:0,cur:0,best:[0,0,0,0,0,0,0,0],bgm:true,sfx:true,tutA:0,tutF:0};
-let s=LS.g(KEY);if(!s){const o=LS.g('epevo_save_v9')||LS.g('epevo_save_v8');if(o&&typeof o==='object'){s=Object.assign({},o);s.best=[0,0,0,0,0,0,0,0]}}
+let cloudSave=null;try{cloudSave=window.__pkbSDK&&window.__pkbSDK.storage?window.__pkbSDK.storage.get('sky_evolution_save_v10'):null}catch(e){console.warn('[Pikabu] cloud read failed',e)}
+let s=cloudSave&&typeof cloudSave==='object'?cloudSave:LS.g(KEY);if(!s){const o=LS.g('epevo_save_v9')||LS.g('epevo_save_v8');if(o&&typeof o==='object'){s=Object.assign({},o);s.best=[0,0,0,0,0,0,0,0]}}
 this.save=Object.assign(def,s&&typeof s==='object'?s:{});const sv=this.save;
 if(!Array.isArray(sv.upg))sv.upg=[0,0,0,0,0];while(sv.upg.length<5)sv.upg.push(0);
 sv.upg=sv.upg.slice(0,5).map((v,i)=>C(Math.round(v)||0,0,CAP[i]));
@@ -1357,7 +1358,7 @@ on('gearPill',()=>this.open(this.ovBp));on('bPilots',()=>this.open(this.ovPl));o
 on('xLv',()=>this.close(this.ovLv));on('xPl',()=>this.close(this.ovPl));on('xBp',()=>this.close(this.ovBp));on('xHelp',()=>this.close(this.ovHelp));
 on('bResume',()=>this.close(this.ovPause));on('bPauseRe',()=>{this.closeAll();this.resetFlight()});
 on('bPauseLv',()=>{this.close(this.ovPause);this.open(this.ovLv)});on('rRetry',()=>this.retry());
-on('rNext',()=>this.selectLevel(this.level+1));on('rLevels',()=>this.open(this.ovLv));
+on('rNext',()=>this.continueToNextLevel());on('rReward',()=>this.showRewardedAd());on('rLevels',()=>this.open(this.ovLv));
 on('bWipe',()=>{if(confirm('Сбросить весь прогресс?')){['epevo_save_v10','epevo_save_v9','epevo_save_v8'].forEach(k=>LS.d(k));location.reload()}});
 UK.forEach((k,i)=>this.cards[k].buy.addEventListener('click',()=>this.buy(i)));
 this.nitroBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.audio.init();this.audio.res();this.useNitro()});
@@ -1391,7 +1392,7 @@ window.addEventListener('deviceorientation',e=>{if(e.gamma!=null)this.tilt=C(e.g
 window.addEventListener('resize',()=>this.resize());window.addEventListener('orientationchange',()=>setTimeout(()=>this.resize(),140));
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(this.state==='fly'||this.state==='aim')&&!this.paused){
 if(this.state==='aim'){this.aim=null;this.audio.stretchEnd();this.setState('ready')}
-this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.keys.up=this.keys.down=this.keys.left=this.keys.right=false;this.open(this.ovPause)}})}
+this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.keys.up=this.keys.down=this.keys.left=this.keys.right=false;this.open(this.ovPause)}if(document.hidden)this.flushCloud()});window.addEventListener('pagehide',()=>this.flushCloud())
 latInput(){let v=(this.keys.right?1:0)-(this.keys.left?1:0);
 if(!v&&this.ptr.down&&this.state==='fly')v=this.strafe;
 if(!v&&Math.abs(this.tilt)>.12)v=this.tilt;return C(v,-1,1)}
@@ -1435,7 +1436,10 @@ const k=C(w.t/w.dur,0,1);w.el.textContent=w.f(L(w.from,w.to,eo(k)));if(k>=1)this
 tweenGold(){this.tween(this.goldVal,this.save.gold,v=>FS(v),.6);this.goldPill.classList.remove('pop');void this.goldPill.offsetWidth;this.goldPill.classList.add('pop')}
 tweenGears(){this.tween(this.gearVal,this.save.gears,v=>FS(v),.5);this.gearPill.classList.remove('pop');void this.gearPill.offsetWidth;this.gearPill.classList.add('pop');
 $('bpG').textContent=FS(this.save.gears)+' ⚙'}
-persist(){LS.s(KEY,this.save)}
+persist(){LS.s(KEY,this.save);try{if(window.__pkbSDK&&window.__pkbSDK.storage)window.__pkbSDK.storage.set('sky_evolution_save_v10',this.save)}catch(e){console.warn('[Pikabu] cloud write failed',e)}}
+async flushCloud(){try{if(window.__pkbSDK&&window.__pkbSDK.storage){const r=await window.__pkbSDK.storage.flush();if(!r.success)console.warn('[Pikabu] cloud flush failed:',r.reason);return r}}catch(e){console.warn('[Pikabu] cloud flush error',e)}return null}
+async showRewardedAd(){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.rewarded;if(!ad||!ad.isSupported||this._rewardClaimed)return;const wasPaused=this.paused;try{if(!(await ad.canShow()))return;this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&result.rendered&&result.reward){const bonus=Math.max(0,Math.floor(this._lastFlightGold||0));if(bonus>0){this.save.gold+=bonus;this._rewardClaimed=true;this.persist();this.tweenGold();$('rTotal').textContent=FS((this._lastFlightGold||0)*2);$('rReward').textContent='Награда получена ✓';$('rReward').disabled=true;this.audio.play('buy')}}else if(result&&!result.rendered)console.warn('[Pikabu] rewarded ad not rendered:',result.reason)}catch(e){console.warn('[Pikabu] rewarded ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused)}}
+async continueToNextLevel(){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.fullscreen;if(ad&&ad.isSupported){const wasPaused=this.paused;try{if(await ad.canShow()){this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&!result.rendered)console.warn('[Pikabu] fullscreen ad not rendered:',result.reason)}}catch(e){console.warn('[Pikabu] fullscreen ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused)}}this.selectLevel(this.level+1)}
 cost(k,l){const v=E.cb[k]*Math.pow(E.cg,l)*this.smult;return isFinite(v)?Math.max(5,Math.round(v/5)*5):Number.MAX_SAFE_INTEGER}
 enterStage(i,silent){if(!silent&&this.level!==i)this.save.by[this.level]=this.save.upg[1];
 let p=this.save.by[i];this._fresh=false;if(p<0){p=0;this._fresh=true}this.save.by[i]=C(p,0,9);this.save.upg[1]=this.save.by[i];this.persist()}
@@ -1774,7 +1778,7 @@ showResult(){if(this._resShown)return;this._resShown=true;
 const p=this.plane,dist=Math.max(0,Math.floor(fin(p.maxX)?p.maxX:0));
 this.cp.dist=dist;this.cp.clean=Math.floor(this.cleanBest);this.checkCtr();
 const lm=Math.floor(this.lowM),eff=dist+lm*(this.lowMult()-1),coins=this.coinVal,dB=Math.round(eff*E.dist*this.smult*this.stats.income);
-const fB=this.reached?Math.round(E.fin*this.smult/10)*10:0,total=coins+dB+fB;this.save.gold+=total;
+const fB=this.reached?Math.round(E.fin*this.smult/10)*10:0,total=coins+dB+fB;this._lastFlightGold=total;this._rewardClaimed=false;this.save.gold+=total;
 const rec=dist>this.save.best[this.level];if(rec)this.save.best[this.level]=dist;let un=false;
 if(this.reached&&this.level===this.save.unlocked&&this.save.unlocked<7){this.save.unlocked++;un=true}
 this.save.by[this.level]=this.save.upg[1];const done=this.ctrDone.slice();
@@ -1800,6 +1804,7 @@ this.tween($('rCoins'),coins,v=>FS(v),.7,.2);this.tween($('rDistB'),dB,v=>FS(v),
 $('rFinRow').style.display=fB>0?'':'none';this.tween($('rFinB'),fB,v=>FS(v),.7,.5);this.tween($('rTotal'),total,v=>FS(v),.9,.6);
 $('rGears').textContent='+'+this.gearsEarned;const nx=$('rNext');
 if(this.reached&&this.level<7){nx.classList.remove('hidden');nx.textContent='Дальше: '+TIER[this.level+1].cls+' →'}else nx.classList.add('hidden');
+const rb=$('rReward');rb.disabled=false;rb.textContent='Удвоить золото за просмотр рекламы';rb.classList.toggle('hidden',!(window.__pkbSDK&&window.__pkbSDK.ads&&window.__pkbSDK.ads.rewarded&&window.__pkbSDK.ads.rewarded.isSupported));
 this.ovRes.classList.remove('hidden');this.setState('result');if(rec)this.audio.play('record');if(un)this.toast('Открыто: '+TH[this.save.unlocked].n+'!')}
 spawn(o){const cap=Math.max(24,MAXP-this.weather.count);if(this.parts.length>=cap)this.parts.shift();this.parts.push(new Part(o))}
 flash(x,y,r0,r1,c,z){if(this.flashes.length>16)this.flashes.shift();this.flashes.push({x,y,z:z||0,t:0,life:.5,r0,r1,c})}
@@ -2001,7 +2006,8 @@ if(S>=10){for(const sg of[-1,1]){c.fillStyle='#7fe3ff';c.fillRect(-sw-2.4,sg*sp-
 c.fillStyle='#ffb03a';c.fillRect(-sw-3.0,sg*(sp+.1)-.05,2.8,.10)}
 c.fillStyle='#7fe3ff';c.beginPath();c.arc(-T.fuse/2-.3,0,.30,0,TAU);c.fill()}
 if(T.prop){c.fillStyle='#8a5a28';c.fillRect(T.fuse/2-.05,-1.1,.14,2.2)}}
-function boot(){try{window.__game=new Game();console.log('[BOOT] 10 стадий сборки + апгрейд-FX готовы ✓')}
+async function initPikabuSDK(){try{if(!window.PkbSDK){await new Promise(resolve=>{const sc=document.createElement('script');sc.src='https://games.pikabu.ru/sdk/sdk.js';sc.async=true;sc.onload=resolve;sc.onerror=resolve;document.head.appendChild(sc);setTimeout(resolve,7000)})}if(window.PkbSDK&&typeof window.PkbSDK.init==='function'){window.__pkbSDK=await window.PkbSDK.init();window.__pkbSDK.on&&window.__pkbSDK.on('storageSaveError',reason=>console.warn('[Pikabu] storageSaveError:',reason));console.log('[Pikabu] SDK initialized')}else console.info('[Pikabu] SDK unavailable: running standalone mode')}catch(e){console.warn('[Pikabu] SDK initialization failed; standalone mode',e);window.__pkbSDK=null}}
+async function boot(){try{await initPikabuSDK();window.__game=new Game();if(window.__pkbSDK&&window.__pkbSDK.gameStarted)window.__pkbSDK.gameStarted();console.log('[BOOT] 8 эпох + Pikabu SDK integration ready ✓')}
 catch(err){console.error('[BOOT]',err);const e=$('err');
 if(e){e.innerHTML='Не удалось запустить WebGL.<br><br>'+(err&&err.message?err.message:String(err))+'<br><br>Включи аппаратное ускорение и обнови страницу.';e.classList.add('on')}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
