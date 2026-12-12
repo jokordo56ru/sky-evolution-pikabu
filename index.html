@@ -1930,7 +1930,7 @@ c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';const pw=c.
 const bx=this.ptr.x-pw/2,by=this.ptr.y-fs*2.3;
 c.fillStyle='rgba(14,26,38,.8)';rr(c,bx,by,pw,fs*1.5,fs*.4);c.fill();c.strokeStyle=col;c.lineWidth=1.6;rr(c,bx,by,pw,fs*1.5,fs*.4);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,this.ptr.x,by+fs*1.08)}}
-drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=Math.min(H*.72,H-(this.dock.offsetHeight||150)-68);
+drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=C(H*.52,90,Math.max(90,H-90));
 const bw=Math.min(W*.78,440),bh=18,bx=(W-bw)/2,by=cy-bh/2,zoneW=Math.max(12,zh*2*bw),zoneX=bx+C((zc-zh)*bw,0,bw-zoneW),mx=bx+C(u,0,1)*bw,iz=Math.abs(u-zc)<=zh;
 c.save();
 c.fillStyle='rgba(14,26,38,.78)';rr(c,bx-9,by-29,bw+18,66,15);c.fill();
