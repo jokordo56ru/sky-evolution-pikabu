@@ -1295,7 +1295,7 @@ const UK=['Sling','Plane','Fuel','Nitro','Income'];
 class Game{constructor(){this.cv=$('cv');this.fx=$('fx');this.ctx=this.fx.getContext('2d');this.R=new GL3(this.cv);
 this.state='ready';this.paused=false;this._interstitialElapsed=0;this._interstitialBusy=false;this._preflightAdClaimed=false;this._blueprintAdClaimed=false;this._offerAdBusy=false;this.pOwner=null;this.t=0;this.flyT=0;this.endT=0;this.endR='land';this.flashT=0;
 this.hurt=0;this.hitStop=0;this.bFlash=0;this.wind=[];this.env={wx:0,wy:0};this.head=0;this.aim=null;this.lastPull=null;
-this._ca=0;this.aimT=0;this.aimZone=.5;this.aimU=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;this.reached=false;
+this._ca=0;this.aimT=0;this.aimZone=.28+Math.random()*.48;this.aimU=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;this.reached=false;
 this.lastMile=0;this.low=false;this.lowM=0;this.clean=0;this.cleanBest=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];
 this.parts=[];this.texts=[];this.flashes=[];this.debris=[];this.tweens=[];this.weather=new Weather();this.cam=new Cam();
 this.sling=new Sling();this.plane=new Plane();this.audio=new Snd();this.level=0;this.smult=1;this._lastBp=null;this._rerr=false;
@@ -1367,7 +1367,7 @@ bindIn(){const cv=this.cv;cv.addEventListener('contextmenu',e=>e.preventDefault(
 cv.addEventListener('pointerdown',e=>{e.preventDefault();this.audio.init();this.audio.res();if(this.paused||this.ptr.id!==null)return;
 this.ptr.id=e.pointerId;this.ptr.down=true;this.ptr.x=e.clientX;this.ptr.y=e.clientY;this.ptr.sx=e.clientX;try{cv.setPointerCapture(e.pointerId)}catch(x){}
 if(this.state==='ready'){this.aimStart={x:e.clientX,y:e.clientY};this.setState('aim');this.audio.stretchStart();
-this.aimT=0;this.aimZone=.28+Math.random()*.48;this._tick=-1;this.updAim()}});
+this._tick=-1;this.updAim()}});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==this.ptr.id)return;this.ptr.x=e.clientX;this.ptr.y=e.clientY;
 if(this.state==='aim')this.updAim();else if(this.state==='fly')this.strafe=C((this.ptr.x-this.ptr.sx)/(this.W*.20),-1,1)});
 const up=e=>{if(e.pointerId!==this.ptr.id)return;this.ptr.id=null;this.ptr.down=false;this.strafe=0;this.audio.stretchEnd();
@@ -1630,7 +1630,7 @@ this.toast(this._fresh?('Новый класс: '+TIER[i].cls+'! Воздух +'
 resetFlight(){this.plane.reset(this);this.collectibles.forEach(c=>c.reset());this.obstacles.forEach(o=>o.reset());
 this.parts.length=0;this.texts.length=0;this.flashes.length=0;this.debris.length=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;
 this.reached=false;this.lastMile=0;this.flyT=0;this.flashT=0;this.hitStop=0;this.bFlash=0;this.hurt=0;this.low=false;this.lowM=0;
-this.clean=0;this.cleanBest=0;this.archBonus=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];this.aim=null;this.aimT=0;this.aimStart=null;
+this.clean=0;this.cleanBest=0;this.archBonus=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];this.aim=null;this.aimT=0;this.aimZone=.28+Math.random()*.48;this.aimU=0;this.aimStart=null;
 this.strafe=0;this._slT=0;this._endGuard=0;this._resShown=false;this.upFx=null;this.sling.release=0;this.sling.wobble=0;
 this.audio.stretchEnd();this.setState('ready');this.cam.snap();this.R.camInit=false;
 this.railFill.style.height='0%';this.railPlane.style.bottom='0%';this.latDot.style.left='50%';
@@ -1834,7 +1834,7 @@ for(let k=k0;k<=k1;k++){const a=this.obsGrid.get(k);if(a)for(const o of a)o.upd(
 const gu=1+.25*Math.sin(this.t*.6);this.env.wx=(th.wi?Math.sin(this.t*.35+p.x*.001)*th.wi:0)-this.head*gu;this.env.wy=0;
 if(th.th&&this.state==='fly'){const z=Math.sin(p.x*.0035+this.level*1.7);if(z>.55&&-p.y>6)this.env.wy=-th.th*(z-.55)/.45}
 this.weather.upd(dt,this.W,this.H,this.state==='fly'?p.speed:0);
-if(this.state==='aim'){this.aimT+=dt;const u=this.aimT/1.15;this.aimU=1-Math.abs(1-(u%2));
+if(this.state==='aim'||this.state==='ready'){this.aimT+=dt;const u=this.aimT/1.15;this.aimU=1-Math.abs(1-(u%2));
 const iz=Math.abs(this.aimU-this.aimZone)<=this.zone();if(iz&&this._tick!==1){this.audio.play('tick');this._tick=1}else if(!iz)this._tick=0}}
 initWind(){this.wind=[];for(let k=0;k<16;k++)this.wind.push(this.newSt(true))}
 newSt(any){const W=this.W,H=this.H;return{x:any?RN(-100,W):W+RN(20,240),y:RN(H*.06,H*.94),l:RN(50,150),v:RN(700,1300),a:RN(.2,.6),w:RN(1,2)}}
@@ -1891,7 +1891,7 @@ const pw=c.measureText(txt).width+fs*.85,ph=fs*1.42,bx=pr.x-pw/2,by=pr.y-ph;
 c.fillStyle='rgba(14,26,38,.62)';rr(c,bx,by,pw,ph,ph*.42);c.fill();
 c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;rr(c,bx,by,pw,ph,ph*.42);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,pr.x,by+ph*.72)}}
-if(this.state==='aim'&&this.aim){this.drawAim(c);this.drawGauge(c)}
+if(this.state==='aim'&&this.aim)this.drawAim(c);if(this.state==='ready'||this.state==='aim')this.drawGauge(c)
 if(this.state==='ready'&&!this.save.tutA)this.drawTut(c);
 if(p.alive&&(p.stall||(p.speed<12&&-p.y>4&&!p.grounded&&this.state==='fly'))){R.proj(p.x,p.y-12,p.lat,pr);
 if(pr.ok){const fs=Math.max(12,W*.032);c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';
@@ -1930,7 +1930,7 @@ c.font='900 '+fs+'px "Trebuchet MS",sans-serif';c.textAlign='center';const pw=c.
 const bx=this.ptr.x-pw/2,by=this.ptr.y-fs*2.3;
 c.fillStyle='rgba(14,26,38,.8)';rr(c,bx,by,pw,fs*1.5,fs*.4);c.fill();c.strokeStyle=col;c.lineWidth=1.6;rr(c,bx,by,pw,fs*1.5,fs*.4);c.stroke();
 c.fillStyle='#fff9ec';c.fillText(txt,this.ptr.x,by+fs*1.08)}}
-drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=H-(this.dock.offsetHeight||150)-34;
+drawGauge(c){const W=this.W,H=this.H,zh=this.zone(),zc=this.aimZone,u=this.aimU,cy=Math.min(H*.72,H-(this.dock.offsetHeight||150)-68);
 const bw=Math.min(W*.78,440),bh=18,bx=(W-bw)/2,by=cy-bh/2,zoneW=Math.max(12,zh*2*bw),zoneX=bx+C((zc-zh)*bw,0,bw-zoneW),mx=bx+C(u,0,1)*bw,iz=Math.abs(u-zc)<=zh;
 c.save();
 c.fillStyle='rgba(14,26,38,.78)';rr(c,bx-9,by-29,bw+18,66,15);c.fill();
