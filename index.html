@@ -1293,7 +1293,7 @@ class Sling{constructor(){this.anchor={x:0,y:-16};this.release=0;this.wobble=0}
 upd(dt){if(this.release>0){this.release+=dt;if(this.release>.6)this.release=0}this.wobble=Math.max(0,this.wobble-dt*2.2)}}
 const UK=['Sling','Plane','Fuel','Nitro','Income'];
 class Game{constructor(){this.cv=$('cv');this.fx=$('fx');this.ctx=this.fx.getContext('2d');this.R=new GL3(this.cv);
-this.state='ready';this.paused=false;this.pOwner=null;this.t=0;this.flyT=0;this.endT=0;this.endR='land';this.flashT=0;
+this.state='ready';this.paused=false;this._interstitialElapsed=0;this._interstitialBusy=false;this.pOwner=null;this.t=0;this.flyT=0;this.endT=0;this.endR='land';this.flashT=0;
 this.hurt=0;this.hitStop=0;this.bFlash=0;this.wind=[];this.env={wx:0,wy:0};this.head=0;this.aim=null;this.lastPull=null;
 this._ca=0;this.aimT=0;this.aimZone=.5;this.aimU=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;this.reached=false;
 this.lastMile=0;this.low=false;this.lowM=0;this.clean=0;this.cleanBest=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];
@@ -1438,8 +1438,9 @@ tweenGears(){this.tween(this.gearVal,this.save.gears,v=>FS(v),.5);this.gearPill.
 $('bpG').textContent=FS(this.save.gears)+' ⚙'}
 persist(){LS.s(KEY,this.save);try{if(window.__pkbSDK&&window.__pkbSDK.storage)window.__pkbSDK.storage.set('sky_evolution_save_v10',this.save)}catch(e){console.warn('[Pikabu] cloud write failed',e)}}
 async flushCloud(){try{if(window.__pkbSDK&&window.__pkbSDK.storage){const r=await window.__pkbSDK.storage.flush();if(!r.success)console.warn('[Pikabu] cloud flush failed:',r.reason);return r}}catch(e){console.warn('[Pikabu] cloud flush error',e)}return null}
+async maybeShowInterstitial(){if(this._interstitialBusy||this._interstitialElapsed<120)return;const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.fullscreen;if(!ad||!ad.isSupported)return;this._interstitialBusy=true;const wasPaused=this.paused;try{if(!(await ad.canShow()))return;if(this.state!=='result')return;this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&result.rendered){this._interstitialElapsed=Math.max(0,this._interstitialElapsed-120);console.log('[Pikabu] interstitial shown after completed flight')}else if(result&&!result.rendered)console.warn('[Pikabu] fullscreen ad not rendered:',result.reason)}catch(e){console.warn('[Pikabu] fullscreen ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused);this._interstitialBusy=false}}
 async showRewardedAd(){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.rewarded;if(!ad||!ad.isSupported||this._rewardClaimed)return;const wasPaused=this.paused;try{if(!(await ad.canShow()))return;this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&result.rendered&&result.reward){const bonus=Math.max(0,Math.floor(this._lastFlightGold||0));if(bonus>0){this.save.gold+=bonus;this._rewardClaimed=true;this.persist();this.tweenGold();$('rTotal').textContent=FS((this._lastFlightGold||0)*2);$('rReward').textContent='Награда получена ✓';$('rReward').disabled=true;this.audio.play('buy')}}else if(result&&!result.rendered)console.warn('[Pikabu] rewarded ad not rendered:',result.reason)}catch(e){console.warn('[Pikabu] rewarded ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused)}}
-async continueToNextLevel(){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.fullscreen;if(ad&&ad.isSupported){const wasPaused=this.paused;try{if(await ad.canShow()){this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&!result.rendered)console.warn('[Pikabu] fullscreen ad not rendered:',result.reason)}}catch(e){console.warn('[Pikabu] fullscreen ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused)}}this.selectLevel(this.level+1)}
+continueToNextLevel(){this.selectLevel(this.level+1)}
 cost(k,l){const v=E.cb[k]*Math.pow(E.cg,l)*this.smult;return isFinite(v)?Math.max(5,Math.round(v/5)*5):Number.MAX_SAFE_INTEGER}
 enterStage(i,silent){if(!silent&&this.level!==i)this.save.by[this.level]=this.save.upg[1];
 let p=this.save.by[i];this._fresh=false;if(p<0){p=0;this._fresh=true}this.save.by[i]=C(p,0,9);this.save.upg[1]=this.save.by[i];this.persist()}
@@ -1805,7 +1806,7 @@ $('rFinRow').style.display=fB>0?'':'none';this.tween($('rFinB'),fB,v=>FS(v),.7,.
 $('rGears').textContent='+'+this.gearsEarned;const nx=$('rNext');
 if(this.reached&&this.level<7){nx.classList.remove('hidden');nx.textContent='Дальше: '+TIER[this.level+1].cls+' →'}else nx.classList.add('hidden');
 const rb=$('rReward');rb.disabled=false;rb.textContent='Удвоить золото за просмотр рекламы';rb.classList.toggle('hidden',!(window.__pkbSDK&&window.__pkbSDK.ads&&window.__pkbSDK.ads.rewarded&&window.__pkbSDK.ads.rewarded.isSupported));
-this.ovRes.classList.remove('hidden');this.setState('result');if(rec)this.audio.play('record');if(un)this.toast('Открыто: '+TH[this.save.unlocked].n+'!')}
+this.ovRes.classList.remove('hidden');this.setState('result');this.maybeShowInterstitial();if(rec)this.audio.play('record');if(un)this.toast('Открыто: '+TH[this.save.unlocked].n+'!')}
 spawn(o){const cap=Math.max(24,MAXP-this.weather.count);if(this.parts.length>=cap)this.parts.shift();this.parts.push(new Part(o))}
 flash(x,y,r0,r1,c,z){if(this.flashes.length>16)this.flashes.shift();this.flashes.push({x,y,z:z||0,t:0,life:.5,r0,r1,c})}
 txt(x,y,s,c,sz){if(this.texts.length>24)this.texts.shift();this.texts.push(new Txt(x,y,s,c,sz))}
@@ -1839,6 +1840,7 @@ updWind(dt,it){if(it<=0)return;for(let i=0;i<this.wind.length;i++){const s=this.
 loop(ts){requestAnimationFrame(this._loop);
 let dt=(ts-this._last)/1000;this._last=ts;
 if(!fin(dt)||dt<0)dt=0;dt=Math.min(dt,DT_MAX);
+if(!this.paused&&!document.hidden&&(this.state==='ready'||this.state==='aim'||this.state==='fly'||this.state==='ending'))this._interstitialElapsed+=dt;
 this.t+=dt;this.audio.update();
 const p=this.plane,fly=this.state==='fly'&&p.alive&&!this.paused;
 this.audio.flight(fly?p.speed:0,fly,fly&&Math.sin(p.angle)>.17,fly&&p.fuel>0,fly&&this.low);
