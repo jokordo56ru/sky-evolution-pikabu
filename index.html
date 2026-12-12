@@ -224,7 +224,7 @@ kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:#10222f;bo
 </div><div id="hRow">
 <button class="hb" id="bPilots"><svg class="ic"><use href="#i-pilot"/></svg><span>Пилот: <b id="plName">Новичок</b></span></button>
 <button class="hb" id="bBp"><svg class="ic"><use href="#i-crate"/></svg><span>Чертежи</span><small id="bpG">0 ⚙</small></button>
-</div></div>
+</div><button id="bAdGold" class="btn ghost hidden" style="width:100%;margin-top:7px;padding:8px 10px;font-size:12px">▶ Реклама: +150 золота</button></div>
 <div id="ovRes" class="ov hidden"><div class="card"><span id="rBadge" class="badge hidden">НОВЫЙ РЕКОРД!</span>
 <h2 id="rTitle">Полёт завершён</h2><p class="sub" id="rSub"></p><div id="rCtr"></div><div class="rows">
 <div class="row"><span>Дистанция</span><b id="rDist" data-v="0">0 м</b></div>
@@ -244,7 +244,7 @@ kbd{display:inline-block;padding:1px 7px;border-radius:6px;background:#10222f;bo
 <h2>Пилоты</h2><p class="sub">У каждого — свой плюс и свой штраф</p><div id="plGrid"></div></div></div>
 <div id="ovBp" class="ov hidden"><div class="card"><button class="xb" id="xBp"><svg class="ic"><use href="#i-x"/></svg></button>
 <h2>Чертежи</h2><p class="sub">Ящики за ⚙ дают +1 уровень детали. Бонус на характеристику ограничен +40%</p>
-<div id="crRow"></div><span id="bpRev"></span><div id="bpGrid"></div></div></div>
+<div id="crRow"></div><span id="bpRev"></span><div id="bpGrid"></div><button id="bAdGears" class="btn ghost hidden" style="width:100%;margin-top:10px;padding:9px 10px;font-size:12px">▶ Реклама: +2 шестерёнки</button></div></div>
 <div id="ovHelp" class="ov hidden"><div class="card"><button class="xb" id="xHelp"><svg class="ic"><use href="#i-x"/></svg></button>
 <h2>Как летать</h2><p class="sub">Вид из-за хвоста. Каждая стадия сборки прикручивает новую деталь — её видно сверху и сзади</p>
 <div class="hr"><svg class="ic"><use href="#i-plane"/></svg><span><b>10 стадий сборки:</b> крылья шире → цвет и полосы → фонарь и выхлопы → биплан/винглеты → баки → боковые двигатели → двойной хвост → золото и закрылки → плазма и ленты.</span></div>
@@ -1293,7 +1293,7 @@ class Sling{constructor(){this.anchor={x:0,y:-16};this.release=0;this.wobble=0}
 upd(dt){if(this.release>0){this.release+=dt;if(this.release>.6)this.release=0}this.wobble=Math.max(0,this.wobble-dt*2.2)}}
 const UK=['Sling','Plane','Fuel','Nitro','Income'];
 class Game{constructor(){this.cv=$('cv');this.fx=$('fx');this.ctx=this.fx.getContext('2d');this.R=new GL3(this.cv);
-this.state='ready';this.paused=false;this._interstitialElapsed=0;this._interstitialBusy=false;this.pOwner=null;this.t=0;this.flyT=0;this.endT=0;this.endR='land';this.flashT=0;
+this.state='ready';this.paused=false;this._interstitialElapsed=0;this._interstitialBusy=false;this._preflightAdClaimed=false;this._blueprintAdClaimed=false;this._offerAdBusy=false;this.pOwner=null;this.t=0;this.flyT=0;this.endT=0;this.endR='land';this.flashT=0;
 this.hurt=0;this.hitStop=0;this.bFlash=0;this.wind=[];this.env={wx:0,wy:0};this.head=0;this.aim=null;this.lastPull=null;
 this._ca=0;this.aimT=0;this.aimZone=.5;this.aimU=0;this.combo=0;this.comboT=0;this.coins=0;this.coinVal=0;this.reached=false;
 this.lastMile=0;this.low=false;this.lowM=0;this.clean=0;this.cleanBest=0;this.cp=this.freshCP();this.gearsEarned=0;this.ctrDone=[];
@@ -1358,7 +1358,7 @@ on('gearPill',()=>this.open(this.ovBp));on('bPilots',()=>this.open(this.ovPl));o
 on('xLv',()=>this.close(this.ovLv));on('xPl',()=>this.close(this.ovPl));on('xBp',()=>this.close(this.ovBp));on('xHelp',()=>this.close(this.ovHelp));
 on('bResume',()=>this.close(this.ovPause));on('bPauseRe',()=>{this.closeAll();this.resetFlight()});
 on('bPauseLv',()=>{this.close(this.ovPause);this.open(this.ovLv)});on('rRetry',()=>this.retry());
-on('rNext',()=>this.continueToNextLevel());on('rReward',()=>this.showRewardedAd());on('rLevels',()=>this.open(this.ovLv));
+on('rNext',()=>this.continueToNextLevel());on('rReward',()=>this.showRewardedAd());on('rLevels',()=>this.open(this.ovLv));on('bAdGold',()=>this.showRewardedOffer('gold',150));on('bAdGears',()=>this.showRewardedOffer('gears',2));
 on('bWipe',()=>{if(confirm('Сбросить весь прогресс?')){['epevo_save_v10','epevo_save_v9','epevo_save_v8'].forEach(k=>LS.d(k));location.reload()}});
 UK.forEach((k,i)=>this.cards[k].buy.addEventListener('click',()=>this.buy(i)));
 this.nitroBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();this.audio.init();this.audio.res();this.useNitro()});
@@ -1397,7 +1397,7 @@ latInput(){let v=(this.keys.right?1:0)-(this.keys.left?1:0);
 if(!v&&this.ptr.down&&this.state==='fly')v=this.strafe;
 if(!v&&Math.abs(this.tilt)>.12)v=this.tilt;return C(v,-1,1)}
 setState(s){this.state=s;const rd=s==='ready'||s==='aim',fl=s==='fly'||s==='ending';
-this.dock.classList.toggle('hidden',!rd);this.hud.classList.toggle('hidden',!fl);this.rail.classList.toggle('hidden',!fl);
+this.dock.classList.toggle('hidden',!rd);this.refreshAdOffers();this.hud.classList.toggle('hidden',!fl);this.rail.classList.toggle('hidden',!fl);
 this.nitroBtn.classList.toggle('hidden',s!=='fly'||this.stats.nitroCharges<=0);
 document.body.classList.toggle('aiming',s==='aim');document.body.classList.toggle('flying',fl);
 this.audio.setMood(fl?'flight':'hangar');
@@ -1439,6 +1439,8 @@ $('bpG').textContent=FS(this.save.gears)+' ⚙'}
 persist(){LS.s(KEY,this.save);try{if(window.__pkbSDK&&window.__pkbSDK.storage)window.__pkbSDK.storage.set('sky_evolution_save_v10',this.save)}catch(e){console.warn('[Pikabu] cloud write failed',e)}}
 async flushCloud(){try{if(window.__pkbSDK&&window.__pkbSDK.storage){const r=await window.__pkbSDK.storage.flush();if(!r.success)console.warn('[Pikabu] cloud flush failed:',r.reason);return r}}catch(e){console.warn('[Pikabu] cloud flush error',e)}return null}
 async maybeShowInterstitial(){if(this._interstitialBusy||this._interstitialElapsed<120)return;const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.fullscreen;if(!ad||!ad.isSupported)return;this._interstitialBusy=true;const wasPaused=this.paused;try{if(!(await ad.canShow()))return;if(this.state!=='result')return;this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&result.rendered){this._interstitialElapsed=Math.max(0,this._interstitialElapsed-120);console.log('[Pikabu] interstitial shown after completed flight')}else if(result&&!result.rendered)console.warn('[Pikabu] fullscreen ad not rendered:',result.reason)}catch(e){console.warn('[Pikabu] fullscreen ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused);this._interstitialBusy=false}}
+refreshAdOffers(){const ad=window.__pkbSDK&&window.__pkbSDK.ads&&window.__pkbSDK.ads.rewarded,supported=!!(ad&&ad.isSupported);const gold=$('bAdGold'),gears=$('bAdGears');if(gold)gold.classList.toggle('hidden',!supported||this.state!=='ready'||this._preflightAdClaimed);if(gears)gears.classList.toggle('hidden',!supported||this._blueprintAdClaimed)}
+async showRewardedOffer(kind,amount){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.rewarded,flag=kind==='gold'?'_preflightAdClaimed':'_blueprintAdClaimed';if(!ad||!ad.isSupported||this[flag]||this._offerAdBusy)return;this._offerAdBusy=true;const wasPaused=this.paused;this.paused=true;this.audio.setDuck(true);this.refreshAdOffers();try{if(!(await ad.canShow()))return;const result=await ad.show();if(result&&result.rendered&&result.reward){this[flag]=true;if(kind==='gold'){this.save.gold+=amount;this.persist();this.tweenGold();this.toast('Получено +'+amount+' золота!','gear')}else{this.save.gears+=amount;this.persist();this.tweenGears();this.buildBp();this.toast('Получено +'+amount+' шестерёнки!','gear')}this.audio.play('buy')}else if(result&&!result.rendered)console.warn('[Pikabu] rewarded offer not rendered:',result.reason)}catch(e){console.warn('[Pikabu] rewarded offer error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused);this._offerAdBusy=false;this.refreshAdOffers()}}
 async showRewardedAd(){const sdk=window.__pkbSDK,ad=sdk&&sdk.ads&&sdk.ads.rewarded;if(!ad||!ad.isSupported||this._rewardClaimed)return;const wasPaused=this.paused;try{if(!(await ad.canShow()))return;this.paused=true;this.audio.setDuck(true);const result=await ad.show();if(result&&result.rendered&&result.reward){const bonus=Math.max(0,Math.floor(this._lastFlightGold||0));if(bonus>0){this.save.gold+=bonus;this._rewardClaimed=true;this.persist();this.tweenGold();$('rTotal').textContent=FS((this._lastFlightGold||0)*2);$('rReward').textContent='Награда получена ✓';$('rReward').disabled=true;this.audio.play('buy')}}else if(result&&!result.rendered)console.warn('[Pikabu] rewarded ad not rendered:',result.reason)}catch(e){console.warn('[Pikabu] rewarded ad error',e)}finally{this.paused=wasPaused;this.audio.setDuck(wasPaused)}}
 continueToNextLevel(){this.selectLevel(this.level+1)}
 cost(k,l){const v=E.cb[k]*Math.pow(E.cg,l)*this.smult;return isFinite(v)?Math.max(5,Math.round(v/5)*5):Number.MAX_SAFE_INTEGER}
@@ -1515,7 +1517,7 @@ buildBp(){const row=$('crRow');row.innerHTML='';CR.forEach(cr=>{const pool=BP.fi
 const b=document.createElement('button');b.className='cr '+cr.r;b.disabled=!pool.length||this.save.gears<cr.c;
 b.innerHTML='<svg class="ic"><use href="#i-crate"/></svg><b>'+cr.n+'</b><span><svg class="ic"><use href="#i-gear"/></svg>'+(pool.length?cr.c:'МАКС')+'</span>';
 b.onclick=()=>this.openCrate(cr,pool);row.appendChild(b)});
-$('bpRev').textContent=this._lastBp?('Получено: '+this._lastBp):'Выполнено контрактов: '+this.save.cDone;
+$('bpRev').textContent=this._lastBp?('Получено: '+this._lastBp):'Выполнено контрактов: '+this.save.cDone;this.refreshAdOffers();
 const g=$('bpGrid');g.innerHTML='';BP.forEach(b=>{const lv=this.bpL(b.id),card=document.createElement('div');
 card.className='bc '+b.r+(lv>=b.mx?' maxed':'');card.dataset.bp=b.id;
 const tot=Math.round((cm(Math.pow(1+b.p,lv))-1)*100);let pp='';for(let i=0;i<b.mx;i++)pp+='<i class="'+(i<lv?'on':'')+'"></i>';
@@ -1775,7 +1777,7 @@ d.vrx*=.55;d.vry*=.55;d.vrz*=.55;d.bounces++;
 if(this.parts.length<MAXP-6)this.spawn({kind:'dust',x:d.x,y:fl,z:d.z,vx:RN(-4,4),vy:RN(-5,-1),g:8,life:RN(.3,.6),size:RN(.5,1),color:surf<-.05?this.th.wood:this.th.sand,drag:.9})}
 else{d.vy=0;d.vx*=.86;d.vz*=.86;d.vrx*=.8;d.vry*=.8;d.vrz*=.8}}
 if(d.t>=d.life)this.debris.splice(i,1)}}
-showResult(){if(this._resShown)return;this._resShown=true;
+showResult(){if(this._resShown)return;this._resShown=true;this._preflightAdClaimed=false;this._blueprintAdClaimed=false;
 const p=this.plane,dist=Math.max(0,Math.floor(fin(p.maxX)?p.maxX:0));
 this.cp.dist=dist;this.cp.clean=Math.floor(this.cleanBest);this.checkCtr();
 const lm=Math.floor(this.lowM),eff=dist+lm*(this.lowMult()-1),coins=this.coinVal,dB=Math.round(eff*E.dist*this.smult*this.stats.income);
